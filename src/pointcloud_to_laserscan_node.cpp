@@ -39,6 +39,7 @@
  */
 
 #include "pointcloud_to_laserscan/pointcloud_to_laserscan_node.hpp"
+#include "pointcloud_validation.hpp"
 
 #include <chrono>
 #include <functional>
@@ -171,8 +172,25 @@ void PointCloudToLaserScanNode::cloudCallback(
     scan_msg->ranges.assign(ranges_size, scan_msg->range_max + inf_epsilon_);
   }
 
+  // Check the cloud before anything reads it, the transform below included
+  const bool transform_needed = scan_msg->header.frame_id != cloud_msg->header.frame_id;
+  const std::string cloud_error = checkPointCloud2(*cloud_msg, transform_needed);
+  if (!cloud_error.empty()) {
+    RCLCPP_ERROR_STREAM_THROTTLE(
+      this->get_logger(), *this->get_clock(), 5000,
+      "Dropping malformed point cloud: " << cloud_error);
+    return;
+  }
+
+  // A cloud without points leaves every ray without a return. Iterating over its empty data
+  // would be undefined behavior, so publish the scan as it is.
+  if (cloud_msg->width == 0 || cloud_msg->height == 0) {
+    pub_->publish(std::move(scan_msg));
+    return;
+  }
+
   // Transform cloud if necessary
-  if (scan_msg->header.frame_id != cloud_msg->header.frame_id) {
+  if (transform_needed) {
     try {
       auto cloud = std::make_shared<sensor_msgs::msg::PointCloud2>();
       tf2_->transform(*cloud_msg, *cloud, target_frame_, tf2::durationFromSec(tolerance_));
