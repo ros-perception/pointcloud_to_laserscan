@@ -92,6 +92,21 @@ if(BUILD_TESTING)
     test/test_laserscan_to_pointcloud_node.cpp
     TIMEOUT 60)
   target_link_libraries(test_laserscan_to_pointcloud_node laserscan_to_pointcloud)
+
+  find_package(geometry_msgs REQUIRED)
+  find_package(tf2_msgs REQUIRED)
+  ament_add_gtest(test_pointcloud_to_laserscan_node
+    test/test_pointcloud_to_laserscan_node.cpp
+    TIMEOUT 60)
+  target_include_directories(test_pointcloud_to_laserscan_node PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/src"
+  )
+  target_link_libraries(test_pointcloud_to_laserscan_node
+    pointcloud_to_laserscan
+    "${geometry_msgs_TARGETS}"
+    "${sensor_msgs_TARGETS}"
+    "${tf2_msgs_TARGETS}"
+  )
 endif()
 
 ament_export_dependencies(
