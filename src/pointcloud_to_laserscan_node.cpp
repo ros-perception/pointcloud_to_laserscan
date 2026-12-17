@@ -98,6 +98,9 @@ PointCloudToLaserScanNode::PointCloudToLaserScanNode(const rclcpp::NodeOptions &
       sub_, *tf2_, target_frame_, input_queue_size_, *this);
     message_filter_->registerCallback(
       std::bind(&PointCloudToLaserScanNode::cloudCallback, this, _1));
+    // The message filter only reports a missing transform once its queue is full, so check it
+    // for every incoming cloud as well.
+    sub_.registerCallback(std::bind(&PointCloudToLaserScanNode::checkTransform, this, _1));
   } else {  // otherwise setup direct subscription
     sub_.registerCallback(std::bind(&PointCloudToLaserScanNode::cloudCallback, this, _1));
   }
@@ -140,6 +143,29 @@ void PointCloudToLaserScanNode::subscriptionListenerThreadLoop()
     event->check_and_clear();
   }
   sub_.unsubscribe();
+}
+
+void PointCloudToLaserScanNode::checkTransform(
+  sensor_msgs::msg::PointCloud2::ConstSharedPtr cloud_msg)
+{
+  std::string error;
+  if (tf2_->canTransform(target_frame_, cloud_msg->header.frame_id, tf2::TimePointZero, &error)) {
+    transform_missing_since_.reset();
+    return;
+  }
+  // Give the tf2 listener some time to receive the transforms after startup.
+  const auto now = std::chrono::steady_clock::now();
+  if (!transform_missing_since_) {
+    transform_missing_since_ = now;
+    return;
+  }
+  if (now - *transform_missing_since_ < std::chrono::seconds(1)) {
+    return;
+  }
+  RCLCPP_WARN_THROTTLE(
+    this->get_logger(), steady_clock_, 5000,
+    "No transform from '%s' to target_frame '%s', clouds are waiting for it: %s",
+    cloud_msg->header.frame_id.c_str(), target_frame_.c_str(), error.c_str());
 }
 
 void PointCloudToLaserScanNode::cloudCallback(

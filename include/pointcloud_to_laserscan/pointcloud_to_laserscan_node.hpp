@@ -42,7 +42,9 @@
 #define POINTCLOUD_TO_LASERSCAN__POINTCLOUD_TO_LASERSCAN_NODE_HPP_
 
 #include <atomic>
+#include <chrono>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 
@@ -76,6 +78,8 @@ public:
 private:
   void cloudCallback(sensor_msgs::msg::PointCloud2::ConstSharedPtr cloud_msg);
 
+  void checkTransform(sensor_msgs::msg::PointCloud2::ConstSharedPtr cloud_msg);
+
   void subscriptionListenerThreadLoop();
 
   std::unique_ptr<tf2_ros::Buffer> tf2_;
@@ -85,6 +89,8 @@ private:
   std::unique_ptr<MessageFilter> message_filter_;
 
   std::thread subscription_listener_thread_;
+  std::optional<std::chrono::steady_clock::time_point> transform_missing_since_;
+  rclcpp::Clock steady_clock_{RCL_STEADY_TIME};
   std::atomic_bool alive_{true};
 
   // ROS Parameters
