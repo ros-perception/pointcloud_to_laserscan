@@ -239,8 +239,11 @@ With ``-p inf_epsilon:=0.5`` added, the empty rays are set to 4.5:
      rays  228- 243 (   48.0 to    63.0 deg): ranges 1.12 to 1.33 m
      rays  244- 359 (   64.0 to   179.0 deg): no return (4.5)
 
-Set ``range_max`` when you turn ``use_inf`` off.
-Its default is the largest ``float``, and adding ``inf_epsilon`` to it gives the same number.
+Setting ``range_max`` keeps those values readable.
+With the default ``range_max``, which is almost the largest ``float``, adding ``inf_epsilon``
+gives the same number in a ``float``.
+In that case the empty rays are set to the next ``float`` above ``range_max``, so they are still
+beyond the maximum range.
 
 Whether infinite ranges are accepted depends on the consumer.
 For example, the obstacle layer of the Nav2 costmap has an ``inf_is_valid`` option for its
