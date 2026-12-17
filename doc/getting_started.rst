@@ -259,12 +259,13 @@ Save it as ``scan_summary.py``; the tutorials use it too:
 The wall covers the rays between -27 and 26 degrees, at 2 to 2.23 m, and the box the rays between
 48 and 63 degrees.
 Everything else has no return (``inf``).
-On the left, the same run without the height band: the ceiling grid ends up in the scan.
+On the left, the same run without the height band: the floor and ceiling grids end up in the scan
+(they fall in the same rays).
 
 .. list-table::
 
    * - .. image:: images/scan_default.png
-          :alt: Scan with the default parameters, full of ceiling points
+          :alt: Scan with the default parameters, full of floor and ceiling points
      - .. image:: images/scan_band.png
           :alt: Scan with a height band, showing only the wall and the box
 

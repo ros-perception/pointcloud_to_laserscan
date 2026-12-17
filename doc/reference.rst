@@ -50,7 +50,7 @@ Parameters
      - number of CPU cores
    * - ``min_height``
      - double
-     - ``2.2e-308``
+     - ``-1.8e+308``
    * - ``max_height``
      - double
      - ``1.8e+308``
@@ -94,8 +94,8 @@ Parameters
 
 ``min_height``, ``max_height``
   Points whose ``z`` is outside this range, in the frame of the scan, are dropped.
-  The default ``min_height`` is the smallest positive ``double``, so points at ``z <= 0`` are
-  dropped unless it is set.
+  By default there is no limit: ``min_height`` is the lowest ``double`` and ``max_height`` the
+  largest.
 
 ``angle_min``, ``angle_max``
   Part of the turn that is scanned, in radians, counter-clockwise from the ``x`` axis.

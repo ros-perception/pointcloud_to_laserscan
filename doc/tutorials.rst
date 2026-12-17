@@ -23,12 +23,10 @@ Use the band to drop the floor and anything above the robot, and keep the obstac
 .. image:: images/height_band.png
    :alt: Side view of the tutorial cloud with the height band between 0.05 and 1.5 m
 
-``max_height`` has no limit by default, so the ceiling of the tutorial cloud shows up in the scan
-unless it is set.
-
-``min_height`` defaults to ``2.2e-308``, the smallest positive ``double``, not to "no limit".
-With the default value, every point at ``z = 0`` or below is dropped.
-To see it, this publisher sends the points given on the command line.
+Neither bound has a limit by default, so the floor and the ceiling of the tutorial cloud show up
+in the scan unless they are set.
+To see how the band works point by point, this publisher sends the points given on the command
+line.
 Save it as ``points_pub.py``:
 
 .. code-block:: python
@@ -103,7 +101,7 @@ Terminal 1, three points 2 m away, at ``z = 0`` (ahead), ``z = 0.01`` (on the le
 
    python3 points_pub.py '2,0,0;0,2,0.01;0,-2,-0.01'
 
-Terminal 2, the converter with the default height band:
+Terminal 2, the converter with the default height band, which has no limits:
 
 .. code-block:: bash
 
@@ -115,20 +113,18 @@ Terminal 3:
 
    python3 hits.py
 
-Only the point at ``z = 0.01`` (ray 270, at 90 degrees) is in the scan:
-
-.. code-block:: text
-
-   360 rays, with a range: {270: 2.0}
-
-With ``-p min_height:=-0.05`` added to the converter, all three are:
+All three points are in the scan:
 
 .. code-block:: text
 
    360 rays, with a range: {90: 2.0, 180: 2.0, 270: 2.0}
 
-Always set ``min_height`` explicitly if your obstacles can be at or below ``z = 0`` in the frame
-of the scan.
+With ``-p min_height:=0.005`` added to the converter, only the point at ``z = 0.01`` (ray 270,
+at 90 degrees) is left:
+
+.. code-block:: text
+
+   360 rays, with a range: {270: 2.0}
 
 Angles and resolution
 ---------------------
