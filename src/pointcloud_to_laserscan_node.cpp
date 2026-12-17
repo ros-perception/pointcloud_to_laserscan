@@ -52,7 +52,7 @@
 #include "rcl_interfaces/msg/parameter_descriptor.hpp"
 #include "sensor_msgs/point_cloud2_iterator.hpp"
 #include "tf2_sensor_msgs/tf2_sensor_msgs.hpp"
-#include "tf2_ros/create_timer_ros.h"
+#include "tf2_ros/create_timer_ros.hpp"
 
 namespace pointcloud_to_laserscan
 {
