@@ -40,10 +40,12 @@
 
 #include "pointcloud_to_laserscan/pointcloud_to_laserscan_node.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <functional>
 #include <limits>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <utility>
@@ -71,6 +73,12 @@ PointCloudToLaserScanNode::PointCloudToLaserScanNode(const rclcpp::NodeOptions &
   angle_min_ = this->declare_parameter("angle_min", -M_PI);
   angle_max_ = this->declare_parameter("angle_max", M_PI);
   angle_increment_ = this->declare_parameter("angle_increment", M_PI / 180.0);
+  if (angle_increment_ <= 0.0) {
+    throw std::invalid_argument("angle_increment must be greater than zero");
+  }
+  if (angle_max_ <= angle_min_) {
+    throw std::invalid_argument("angle_max must be greater than angle_min");
+  }
   scan_time_ = this->declare_parameter("scan_time", 1.0 / 30.0);
   range_min_ = this->declare_parameter("range_min", 0.0);
 
@@ -161,11 +169,8 @@ void PointCloudToLaserScanNode::cloudCallback(
   scan_msg->range_max = range_max_;
 
   // determine amount of rays to create
-  uint32_t ranges_size = 0;
-  if (scan_msg->angle_increment > 0.0 && scan_msg->angle_max > scan_msg->angle_min) {
-    ranges_size = std::ceil(
-      (scan_msg->angle_max - scan_msg->angle_min) / scan_msg->angle_increment);
-  }
+  uint32_t ranges_size = std::ceil(
+    (scan_msg->angle_max - scan_msg->angle_min) / scan_msg->angle_increment);
 
   // determine if laserscan rays with no obstacle data will evaluate to infinity or max_range
   if (use_inf_) {
@@ -233,13 +238,12 @@ void PointCloudToLaserScanNode::cloudCallback(
     }
 
     // overwrite range at laserscan ray if new range is smaller
-    int index = (angle - scan_msg->angle_min) / scan_msg->angle_increment;
-    if (index >= 0 && static_cast<uint32_t>(index) == ranges_size) {
-      index = ranges_size - 1;
-    }
-    if (index < 0 || static_cast<uint32_t>(index) >= ranges_size) {
-      continue;
-    }
+    // angle can be exactly angle_max (atan2() returns +pi for a point straight behind the
+    // sensor, and angle_max is stored as a float), which would be one past the last ray.
+    // Put those points in the last ray.
+    const uint32_t index = std::min(
+      static_cast<uint32_t>((angle - scan_msg->angle_min) / scan_msg->angle_increment),
+      ranges_size - 1);
     if (range < scan_msg->ranges[index]) {
       scan_msg->ranges[index] = range;
     }

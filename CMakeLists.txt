@@ -92,6 +92,11 @@ if(BUILD_TESTING)
     test/test_laserscan_to_pointcloud_node.cpp
     TIMEOUT 60)
   target_link_libraries(test_laserscan_to_pointcloud_node laserscan_to_pointcloud)
+
+  ament_add_gtest(test_pointcloud_to_laserscan_angle_max
+    test/test_pointcloud_to_laserscan_angle_max.cpp
+    TIMEOUT 60)
+  target_link_libraries(test_pointcloud_to_laserscan_angle_max pointcloud_to_laserscan)
 endif()
 
 ament_export_dependencies(
