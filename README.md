@@ -19,7 +19,7 @@ This ROS 2 component projects `sensor_msgs/msg/PointCloud2` messages into `senso
 
 ### Parameters
 
-* `min_height` (double, default: 2.2e-308) - The minimum height to sample in the point cloud in meters. The default is the smallest positive double, so points at or below z = 0 are dropped unless it is set.
+* `min_height` (double, default: -1.8e+308) - The minimum height to sample in the point cloud in meters. The default is the lowest double, so there is no lower limit.
 * `max_height` (double, default: 1.8e+308) - The maximum height to sample in the point cloud in meters.
 * `angle_min` (double, default: -π) - The minimum scan angle in radians.
 * `angle_max` (double, default: π) - The maximum scan angle in radians.
