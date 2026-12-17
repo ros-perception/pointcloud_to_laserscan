@@ -30,7 +30,7 @@ This ROS 2 component projects `sensor_msgs/msg/PointCloud2` messages into `senso
 * `range_max` (double, default: 3.4e+38) - The maximum ranges to return in meters. It can't be larger than the largest float.
 * `target_frame` (str, default: none) - If provided, transform the pointcloud into this frame before converting to a laser scan. Otherwise, laser scan will be generated in the same frame as the input point cloud.
 * `transform_tolerance` (double, default: 0.01) - Time tolerance for transform lookups. Only used if a `target_frame` is provided.
-* `use_inf` (boolean, default: true) - If disabled, report infinite range (no obstacle) as range_max + inf_epsilon. Otherwise report infinite range as +inf.
+* `use_inf` (boolean, default: true) - If disabled, report infinite range (no obstacle) as range_max + inf_epsilon, or as the next float above range_max if the sum rounds back to range_max. Otherwise report infinite range as +inf.
 * `inf_epsilon` (double, default: 1.0) - Added to range_max for rays with no obstacle when `use_inf` is disabled.
 
 ## pointcloud\_to\_laserscan::LaserScanToPointCloudNode

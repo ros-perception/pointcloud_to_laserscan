@@ -117,7 +117,8 @@ Parameters
 
 ``use_inf``
   When ``true``, rays with no point are set to ``+inf``.
-  When ``false``, they are set to ``range_max + inf_epsilon``.
+  When ``false``, they are set to ``range_max + inf_epsilon``, or to the next ``float`` above
+  ``range_max`` if that sum rounds back to ``range_max`` (as with the default ``range_max``).
 
 ``inf_epsilon``
   Added to ``range_max`` for rays with no point when ``use_inf`` is ``false``.

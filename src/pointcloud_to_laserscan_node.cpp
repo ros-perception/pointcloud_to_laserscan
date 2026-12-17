@@ -41,6 +41,7 @@
 #include "pointcloud_to_laserscan/pointcloud_to_laserscan_node.hpp"
 
 #include <chrono>
+#include <cmath>
 #include <functional>
 #include <limits>
 #include <memory>
@@ -168,7 +169,14 @@ void PointCloudToLaserScanNode::cloudCallback(
   if (use_inf_) {
     scan_msg->ranges.assign(ranges_size, std::numeric_limits<double>::infinity());
   } else {
-    scan_msg->ranges.assign(ranges_size, scan_msg->range_max + inf_epsilon_);
+    // Rays with no point must be above range_max, so consumers don't read them as obstacles.
+    // range_max + inf_epsilon is stored as a float, which can round it back to range_max
+    // (always with the default range_max), so in that case use the next float up.
+    float no_return = static_cast<float>(range_max_ + inf_epsilon_);
+    if (inf_epsilon_ > 0.0 && no_return <= scan_msg->range_max) {
+      no_return = std::nextafter(scan_msg->range_max, std::numeric_limits<float>::infinity());
+    }
+    scan_msg->ranges.assign(ranges_size, no_return);
   }
 
   // Transform cloud if necessary
