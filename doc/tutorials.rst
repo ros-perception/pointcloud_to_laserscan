@@ -306,14 +306,17 @@ message filter.
 ``transform_tolerance`` is the timeout, in seconds, of the transform itself.
 If the transform never arrives, the clouds pile up in the queue of the message filter, which holds
 ``queue_size`` clouds (the number of CPU cores by default), and no scan is published.
-Once the queue is full, the node logs a message for each dropped cloud.
-Without the static transform, and with ``queue_size`` set to 2:
+When the transform is still missing one second after the first cloud, the node logs a warning
+with the reason, and repeats it every 5 seconds.
+Once the queue is full, the message filter also logs a message for each dropped cloud.
+Without the static transform, on a machine with 20 cores:
 
 .. code-block:: text
 
-   [INFO] [1797462509.283014382] [pointcloud_to_laserscan]: Got a subscriber to laserscan, starting pointcloud subscriber
-   [INFO] [1797462510.742244067] [pointcloud_to_laserscan]: Message Filter dropping message: frame 'sensor' at time 1797462509.742 for reason 'discarding message because the queue is full'
-   [INFO] [1797462513.242293300] [pointcloud_to_laserscan]: Message Filter dropping message: frame 'sensor' at time 1797462512.242 for reason 'discarding message because the queue is full'
+   [INFO] [1797498450.591083092] [pointcloud_to_laserscan]: Got a subscriber to laserscan, starting pointcloud subscriber
+   [WARN] [1797498452.500002927] [pointcloud_to_laserscan]: No transform from 'sensor' to target_frame 'base_link', clouds are waiting for it: Invalid frame ID "base_link" passed to canTransform argument target_frame - frame does not exist
+   [WARN] [1797498457.500111542] [pointcloud_to_laserscan]: No transform from 'sensor' to target_frame 'base_link', clouds are waiting for it: Invalid frame ID "base_link" passed to canTransform argument target_frame - frame does not exist
+   [INFO] [1797498460.999912854] [pointcloud_to_laserscan]: Message Filter dropping message: frame 'sensor' at time 1797498450.999 for reason 'discarding message because the queue is full'
 
 If the scan stays silent after you set ``target_frame``, check the transform from the frame of the
 cloud to ``target_frame`` with ``ros2 run tf2_ros tf2_echo``.
